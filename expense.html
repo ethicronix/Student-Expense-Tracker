@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Expense Tracker</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:Segoe UI, system-ui, sans-serif;
+}
+
+body{
+  background:#f2f4f7;
+}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#2c3e50,#4ca1af);
+  color:white;
+  padding:18px;
+  text-align:center;
+}
+
+header h1{
+  font-size:22px;
+}
+
+/* CONTAINER */
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:16px;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:22px;
+  border-radius:14px;
+  box-shadow:0 12px 28px rgba(0,0,0,0.1);
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:12px;
+  margin-top:14px;
+}
+
+label{
+  font-size:13px;
+  font-weight:600;
+}
+
+input,select{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+/* SUMMARY */
+.summary{
+  margin:18px 0;
+  padding:12px;
+  background:#eafaf1;
+  border-left:5px solid #27ae60;
+  display:flex;
+  justify-content:space-between;
+  font-size:18px;
+  border-radius:6px;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:13px;
+  background:#27ae60;
+  color:white;
+  border:none;
+  border-radius:8px;
+  font-size:15px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#219150;
+}
+
+/* TABLE */
+table{
+  width:100%;
+  margin-top:22px;
+  border-collapse:collapse;
+}
+
+th,td{
+  border:1px solid #ddd;
+  padding:8px;
+  text-align:center;
+}
+
+th{
+  background:#4ca1af;
+  color:white;
+}
+
+#msg{
+  text-align:center;
+  margin-top:10px;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎓 Student Expense Tracker</h1>
+  <p>Save money. Track daily expenses.</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<form id="expenseForm">
+
+<div class="grid">
+
+<div>
+<label>Date</label>
+<input type="date" id="date" required>
+</div>
+
+<div>
+<label>Category</label>
+<select id="category">
+<option>Xerox</option>
+<option>Food</option>
+<option>Train</option>
+<option>Bus</option>
+<option>Travel</option>
+<option>Shopping</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>Description</label>
+<input type="text" id="desc" placeholder="Lunch, Bus, etc">
+</div>
+
+<div>
+<label>Amount (₹)</label>
+<input type="number" id="amount" required>
+</div>
+
+<div>
+<label>Mode</label>
+<select id="mode">
+<option>Cash</option>
+<option>UPI</option>
+</select>
+</div>
+
+</div>
+
+<div class="summary">
+<span>Total Expense</span>
+<strong id="total">₹0</strong>
+</div>
+
+<button type="submit">Add Expense</button>
+<div id="msg"></div>
+
+</form>
+
+</div>
+</div>
+
+<script>
+
+/* ===========================
+   PASTE YOUR APPS SCRIPT URL
+=========================== */
+const scriptURL = "https://script.google.com/macros/s/AKfycbx1PMGQ-2ju1iip-PGKgVOOeuNEbt0NICFqdAQpLHqvJe_lXVnGOPH8YyS_IYAGO_pA/exec";
+
+
+const form = document.getElementById("expenseForm");
+const table = document.getElementById("table");
+const totalBox = document.getElementById("total");
+const msg = document.getElementById("msg");
+
+let total = 0;
+
+/* AUTO DATE */
+date.valueAsDate = new Date();
+
+/* SUBMIT */
+form.addEventListener("submit", e=>{
+e.preventDefault();
+
+const data = {
+  date: date.value,
+  category: category.value,
+  desc: desc.value,
+  amount: Number(amount.value),
+  mode: mode.value
+};
+
+/* ===== Save to Google Sheet ===== */
+fetch(scriptURL,{
+  method:"POST",
+  body: JSON.stringify(data)
+})
+.then(()=> msg.textContent="Saved to sheet ✅")
+.catch(()=> msg.textContent="Error ❌");
+
+
+/* ===== Update table ===== */
+total += data.amount;
+totalBox.textContent = "₹" + total;
+
+const row = table.insertRow();
+row.insertCell(0).innerText = data.date;
+row.insertCell(1).innerText = data.category;
+row.insertCell(2).innerText = data.desc;
+row.insertCell(3).innerText = "₹"+data.amount;
+row.insertCell(4).innerText = data.mode;
+
+form.reset();
+date.valueAsDate = new Date();
+
+});
+
+</script>
+
+</body>
+</html>
